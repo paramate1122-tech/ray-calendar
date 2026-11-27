@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ตารางเวร">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>ตารางเวร</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f5f7; --card:#ffffff; --text:#1d1d1f; --text2:#6e6e73; --text3:#aeaeb2;
+  --sep:rgba(60,60,67,.12); --fill:rgba(120,120,128,.12); --fill2:rgba(120,120,128,.08);
+  --red:#ff3b30; --green:#34c759; --orange:#ff9500; --indigo:#5856d6; --teal:#30b0c7; --blue:#007aff;
+  --off:#8e8e93;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06);
+  --ease:cubic-bezier(.32,.72,0,1);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Noto Sans Thai","Helvetica Neue",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#000000; --card:#1c1c1e; --text:#f5f5f7; --text2:#98989d; --text3:#636366;
+    --sep:rgba(84,84,88,.5); --fill:rgba(120,120,128,.24); --fill2:rgba(120,120,128,.16);
+    --red:#ff453a; --green:#30d158; --orange:#ff9f0a; --indigo:#5e5ce6; --teal:#40c8e0; --blue:#0a84ff;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{min-height:100vh;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+.app{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 110px)}
+
+/* Header */
+.top{display:flex;align-items:center;justify-content:space-between;height:44px}
+.icon-btn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--blue);
+  transition:background .2s,transform .2s var(--ease)}
+.icon-btn:active{transform:scale(.9);background:var(--fill)}
+.icon-btn svg{width:22px;height:22px}
+.today-btn{color:var(--blue);font-size:17px;font-weight:500;padding:6px 10px;border-radius:10px;transition:opacity .2s}
+.today-btn:active{opacity:.4}
+.title-row{display:flex;align-items:flex-end;justify-content:space-between;margin:6px 0 18px}
+.title{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.title small{display:block;font-size:15px;font-weight:600;color:var(--red);letter-spacing:0;margin-bottom:2px}
+.nav{display:flex;gap:4px;margin-bottom:4px}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+.tile{background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--shadow);min-height:108px;
+  display:flex;flex-direction:column;justify-content:space-between;transition:transform .3s var(--ease)}
+.tile:active{transform:scale(.97)}
+.tile .lbl{font-size:13px;font-weight:600;color:var(--text2)}
+.tile .main{font-size:24px;font-weight:700;letter-spacing:-.01em;line-height:1.2;margin-top:10px}
+.tile .sub{font-size:13px;color:var(--text2);margin-top:2px}
+.tile .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle;position:relative;top:-1px}
+
+/* Calendar */
+.cal{background:var(--card);border-radius:22px;padding:14px 10px 10px;box-shadow:var(--shadow);overflow:hidden;touch-action:pan-y}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:12px;font-weight:600;color:var(--text3);margin-bottom:6px}
+.wk span:first-child,.wk span:last-child{color:var(--text3)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:4px}
+.grid.anim-next{animation:inNext .45s var(--ease)}
+.grid.anim-prev{animation:inPrev .45s var(--ease)}
+@keyframes inNext{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes inPrev{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.cell{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0 6px;border-radius:14px;
+  transition:background .2s,transform .25s var(--ease);min-height:62px}
+.cell:active{transform:scale(.92);background:var(--fill2)}
+.cell.empty{pointer-events:none}
+.num{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:500;
+  transition:background .25s,color .25s}
+.cell.is-off .num{color:var(--text3)}
+.cell.today .num{background:var(--red);color:#fff;font-weight:600}
+.tag{font-size:10.5px;font-weight:600;line-height:1;padding:4px 6px;border-radius:7px;white-space:nowrap;letter-spacing:-.01em}
+.tag.early{color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent)}
+.tag.late{color:var(--orange);background:color-mix(in srgb,var(--orange) 15%,transparent)}
+.tag.night{color:#fff;background:var(--indigo);font-size:9.5px;padding:3px 5px;line-height:1.1;text-align:center}
+.tag.leave{color:var(--teal);background:color-mix(in srgb,var(--teal) 15%,transparent)}
+.tag.other{color:var(--blue);background:color-mix(in srgb,var(--blue) 13%,transparent)}
+.tag.off{color:var(--text3);background:none;font-weight:500}
+.nodata{grid-column:1/-1;text-align:center;color:var(--text2);font-size:14px;padding:6px 0 14px}
+
+/* Legend + summary */
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;margin:16px 0 6px;font-size:12.5px;color:var(--text2)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.summary{background:var(--card);border-radius:20px;margin-top:16px;box-shadow:var(--shadow);overflow:hidden}
+.row{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;font-size:16px}
+.row+.row{border-top:.5px solid var(--sep)}
+.row span:last-child{color:var(--text2);font-variant-numeric:tabular-nums}
+
+/* FAB */
+.fab-wrap{position:fixed;left:0;right:0;bottom:0;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px);
+  display:flex;justify-content:center;pointer-events:none;
+  background:linear-gradient(to top,var(--bg) 40%,transparent)}
+.fab{pointer-events:auto;display:flex;align-items:center;gap:8px;background:var(--text);color:var(--bg);
+  font-size:16px;font-weight:600;padding:14px 22px;border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,.18);
+  transition:transform .3s var(--ease),opacity .2s}
+.fab:active{transform:scale(.95)}
+.fab svg{width:20px;height:20px}
+
+/* Sheet */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .45s var(--ease);z-index:10}
+.backdrop.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;max-height:92vh;overflow-y:auto;
+  background:var(--bg);border-radius:22px 22px 0 0;z-index:11;transform:translateY(105%);
+  transition:transform .5s var(--ease);padding:8px 16px calc(env(safe-area-inset-bottom) + 24px);
+  overscroll-behavior:contain}
+.sheet.show{transform:translateY(0)}
+.sheet.dragging{transition:none}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--text3);opacity:.5;margin:0 auto 14px}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.sheet-head h2{font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em}
+.close{width:30px;height:30px;border-radius:50%;background:var(--fill);display:grid;place-items:center;color:var(--text2)}
+.close svg{width:14px;height:14px}
+.status{background:var(--card);border-radius:20px;padding:22px 18px;display:flex;align-items:center;gap:16px;box-shadow:var(--shadow)}
+.status .big{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#fff;flex:none}
+.status .big svg{width:28px;height:28px}
+.status h3{margin:0;font-size:22px;font-weight:700}
+.status p{margin:3px 0 0;color:var(--text2);font-size:14px}
+.section-lbl{font-size:13px;color:var(--text2);margin:22px 4px 8px;font-weight:500}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);background:var(--fill);border-radius:12px;padding:3px;gap:2px;position:relative}
+.seg button{position:relative;z-index:1;font-size:13.5px;font-weight:500;padding:9px 2px;border-radius:9px;transition:color .25s}
+.seg .thumb{position:absolute;top:3px;bottom:3px;left:3px;border-radius:9px;background:var(--card);
+  box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);transition:transform .4s var(--ease),opacity .25s}
+.link-btn{display:block;width:100%;text-align:center;color:var(--red);font-size:15px;padding:14px;margin-top:10px;border-radius:14px}
+.link-btn:active{background:var(--fill2)}
+
+.field{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.field label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;font-size:16px}
+.field label+label{border-top:.5px solid var(--sep)}
+.field input,.field select{font:inherit;color:var(--text);background:none;border:0;outline:0;text-align:right;flex:1;min-width:0}
+.field select{appearance:none;-webkit-appearance:none;text-align-last:right;color:var(--text2)}
+.hint{font-size:12.5px;color:var(--text2);margin:8px 4px 0;line-height:1.5}
+.primary{display:block;width:100%;background:var(--blue);color:#fff;font-size:17px;font-weight:600;padding:15px;border-radius:14px;margin-top:20px;
+  transition:transform .25s var(--ease),opacity .2s}
+.primary:active{transform:scale(.98);opacity:.85}
+.primary:disabled{opacity:.4}
+.secondary{display:block;width:100%;color:var(--blue);font-size:17px;padding:14px;margin-top:6px}
+
+.preview-img{width:100%;border-radius:14px;display:block;margin-bottom:16px;max-height:180px;object-fit:cover;object-position:left top}
+.loading{display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 0 10px;color:var(--text2);font-size:15px}
+.spinner{width:28px;height:28px;border-radius:50%;border:3px solid var(--fill);border-top-color:var(--text2);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;word-break:break-word}
+.cal.mini{box-shadow:none;padding:10px 6px}
+.cal.mini .cell{min-height:52px;pointer-events:none}
+.cal.mini .num{width:26px;height:26px;font-size:14px}
+
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translate(-50%,-140%);background:var(--card);color:var(--text);
+  padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.15);z-index:20;
+  transition:transform .5s var(--ease)}
+.toast.show{transform:translate(-50%,0)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="top">
+    <button class="today-btn" id="goToday">วันนี้</button>
+  </div>
+
+  <div class="hero" id="hero"></div>
+
+  <div class="title-row">
+    <div class="title" id="title"></div>
+    <div class="nav">
+      <button class="icon-btn" id="prev" aria-label="เดือนก่อน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button class="icon-btn" id="next" aria-label="เดือนถัดไป"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+    </div>
+  </div>
+
+  <div class="cal" id="cal">
+    <div class="wk"><span>อา</span><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span></div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="legend">
+    <span><i style="background:var(--green)"></i>เลิก 3 PM</span>
+    <span><i style="background:var(--orange)"></i>เลิก 7 PM</span>
+    <span><i style="background:var(--indigo)"></i>Over Night</span>
+    <span><i style="background:var(--text3)"></i>วันหยุด</span>
+  </div>
+
+  <div class="summary" id="summary"></div>
+</div>
+
+<div class="fab-wrap">
+  <button class="fab" id="uploadBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="M21 15l-5-5L5 21"/></svg>
+    อัปโหลดตารางเวร
+  </button>
+  <input type="file" id="file" accept="image/*" hidden>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const STORE = 'ray-calendar-v1';
+const MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const MONTHS_S = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const DAYS = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+
+// ธันวาคม 2569 — อ่านจากตารางเวรของ ดลนภา (รวม 264 ชม.)
+const SEED_DEC = [
+  ['A19',12],['X',0],['X',0],['A01',8],['A19',12],['A19',12],['A19',12],['A19',12],['X',0],['X',0],
+  ['A19 P13',24],['A19',12],['X',0],['A19',12],['A19 P13',24],['X',0],['X',0],['X',0],['X',0],['A19 P13',24],
+  ['A19',12],['A01',8],['A19',12],['A01',8],['A01',8],['X',0],['A19 P13',24],['A01',8],['A19',12],['A01',8],['X',0]
+];
+
+const KINDS = {
+  early: { label:'เลิกงาน 3:00 PM', short:'3 PM', color:'var(--green)',  sub:'กะเช้า · 8 ชม.' },
+  late:  { label:'เลิกงาน 7:00 PM', short:'7 PM', color:'var(--orange)', sub:'12 ชม.' },
+  night: { label:'Over Night', short:'Over Night',   color:'var(--indigo)', sub:'นอนโรงพยาบาล · กลับพรุ่งนี้' },
+  off:   { label:'วันหยุด',        short:'หยุด',  color:'var(--off)',    sub:'ได้พักเต็มวัน' },
+  leave: { label:'ลาพักร้อน',      short:'ลา',    color:'var(--teal)',   sub:'วันลา' },
+  other: { label:'ทำงาน',         short:'งาน',   color:'var(--blue)',   sub:'' },
+};
+const ICONS = {
+  early:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  late:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 9V2M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M16 5l-4 4-4-4"/></svg>',
+  night:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+  off:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',
+  leave:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22V12M5 12a7 7 0 0 1 14 0z"/></svg>',
+  other:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>',
+};
+
+// ---------- state ----------
+function load(){
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(STORE)); } catch(e){}
+  s = s || {};
+  s.months = s.months || {};
+  s.settings = Object.assign({ name:'ดลนภา', apiKey:'', model:'claude-sonnet-5-5' }, s.settings || {});
+  if (!s.seeded) {
+    if (!s.months['2026-12']) {
+      const m = {};
+      SEED_DEC.forEach(([c,h],i) => m[i+1] = { c:c.split(' '), h });
+      s.months['2026-12'] = m;
+    }
+    s.seeded = true;
+  }
+  return s;
+}
+const S = load();
+function save(){ try { localStorage.setItem(STORE, JSON.stringify(S)); } catch(e){} }
+save();
+
+const now = new Date();
+const today = { y:now.getFullYear(), m:now.getMonth(), d:now.getDate() };
+let view = { y:today.y, m:today.m };
+// If this month is empty but a later month has data, open there.
+if (!S.months[ym(view.y, view.m)]) {
+  const later = Object.keys(S.months).filter(k => S.months[k] && k > ym(view.y, view.m)).sort()[0];
+  if (later) { const [y,m] = later.split('-').map(Number); view = { y, m:m-1 }; }
+}
+
+function ym(y,m){ return y + '-' + String(m+1).padStart(2,'0'); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function entry(y,m,d){ const mo = S.months[ym(y,m)]; return mo ? mo[d] : undefined; }
+function kindOf(e){
+  if (!e || e.h == null) return null;
+  if (e.c && e.c.includes('V')) return 'leave';
+  if (e.h === 0) return 'off';
+  if (e.h === 8) return 'early';
+  if (e.h === 12) return 'late';
+  if (e.h >= 24) return 'night';
+  return 'other';
+}
+function labelOf(k,e){ return k === 'other' ? `ทำงาน ${e.h} ชม.` : KINDS[k].label; }
+function addDays(y,m,d,n){ const t = new Date(y,m,d+n); return { y:t.getFullYear(), m:t.getMonth(), d:t.getDate() }; }
+
+// ---------- render ----------
+const $ = id => document.getElementById(id);
+
+function renderHero(){
+  const tile = (lbl, date) => {
+    const e = entry(date.y, date.m, date.d), k = kindOf(e);
+    if (!k) return `<div class="tile"><div class="lbl">${lbl}</div><div><div class="main" style="color:var(--text3)">—</div><div class="sub">ยังไม่มีตาราง</div></div></div>`;
+    const main = k==='early' ? '3:00 PM' : k==='late' ? '7:00 PM' : k==='night' ? 'Over Night' : k==='off' ? 'หยุด' : k==='leave' ? 'ลา' : `${e.h} ชม.`;
+    const sub = k==='early'||k==='late' ? 'เลิกงาน' : k==='night' ? 'นอนโรงพยาบาล' : k==='off' ? 'วันหยุด' : '';
+    return `<div class="tile" data-y="${date.y}" data-m="${date.m}" data-d="${date.d}">
+      <div class="lbl"><span class="dot" style="background:${KINDS[k].color}"></span>${lbl}</div>
+      <div><div class="main">${main}</div><div class="sub">${sub}</div></div></div>`;
+  };
+  const tmr = addDays(today.y, today.m, today.d, 1);
+  let html = tile('วันนี้', today) + tile('พรุ่งนี้', tmr);
+  // If neither today nor tomorrow has data, show the next known shift instead of tomorrow.
+  if (!kindOf(entry(today.y,today.m,today.d)) && !kindOf(entry(tmr.y,tmr.m,tmr.d))) {
+    const nx = nextWork();
+    if (nx) {
+      const k = kindOf(nx.e);
+      html = tile('วันนี้', today) + `<div class="tile" data-y="${nx.y}" data-m="${nx.m}" data-d="${nx.d}">
+        <div class="lbl"><span class="dot" style="background:${KINDS[k].color}"></span>เวรถัดไป</div>
+        <div><div class="main">${nx.d} ${MONTHS_S[nx.m]}</div><div class="sub">${esc(labelOf(k,nx.e))}</div></div></div>`;
+    }
+  }
+  $('hero').innerHTML = html;
+}
+function nextWork(){
+  const todayKey = today.y*10000 + today.m*100 + today.d;
+  let best = null;
+  for (const key of Object.keys(S.months)) {
+    const [y,mm] = key.split('-').map(Number), m = mm-1, mo = S.months[key];
+    for (const d of Object.keys(mo)) {
+      const k = kindOf(mo[d]); if (!k || k==='off' || k==='leave') continue;
+      const v = y*10000 + m*100 + Number(d);
+      if (v >= todayKey && (!best || v < best.v)) best = { v, y, m, d:Number(d), e:mo[d] };
+    }
+  }
+  return best;
+}
+
+function gridHTML(y, m, data, interactive){
+  const first = new Date(y,m,1).getDay(), n = new Date(y,m+1,0).getDate();
+  let h = '';
+  for (let i=0;i<first;i++) h += '<div class="cell empty"></div>';
+  for (let d=1; d<=n; d++){
+    const e = data ? data[d] : undefined, k = kindOf(e);
+    const isToday = interactive && y===today.y && m===today.m && d===today.d;
+    const cls = ['cell', isToday?'today':'', k==='off'?'is-off':''].join(' ');
+    const tag = k ? `<span class="tag ${k}">${k==='other' ? e.h+'ชม.' : k==='night' ? 'Over<br>Night' : KINDS[k].short}</span>` : '';
+    h += `<button class="${cls}" ${interactive?`data-d="${d}"`:''}><span class="num">${d}</span>${tag}</button>`;
+  }
+  return h;
+}
+
+function render(dir){
+  const data = S.months[ym(view.y, view.m)];
+  $('title').innerHTML = `<small>${view.y + 543}</small>${MONTHS[view.m]}`;
+  const g = $('grid');
+  g.innerHTML = gridHTML(view.y, view.m, data, true) + (data ? '' : '<div class="nodata">ยังไม่มีตารางเวรเดือนนี้</div>');
+  if (dir) { g.classList.remove('anim-next','anim-prev'); void g.offsetWidth; g.classList.add(dir>0?'anim-next':'anim-prev'); }
+  renderSummary(data);
+  renderHero();
+}
+
+function renderSummary(data){
+  if (!data) { $('summary').style.display='none'; return; }
+  const c = { work:0, off:0, night:0, hrs:0, early:0, late:0 };
+  for (const d of Object.keys(data)) {
+    const e = data[d], k = kindOf(e); if (!k) continue;
+    if (k==='off' || k==='leave') c.off++; else { c.work++; c.hrs += e.h; }
+    if (k==='night') c.night++; if (k==='early') c.early++; if (k==='late') c.late++;
+  }
+  $('summary').style.display='';
+  $('summary').innerHTML = `
+    <div class="row"><span>วันทำงาน</span><span>${c.work} วัน</span></div>
+    <div class="row"><span>เลิก 3 PM</span><span>${c.early} วัน</span></div>
+    <div class="row"><span>เลิก 7 PM</span><span>${c.late} วัน</span></div>
+    <div class="row"><span>Over Night</span><span>${c.night} คืน</span></div>
+    <div class="row"><span>วันหยุด</span><span>${c.off} วัน</span></div>
+    <div class="row"><span>ชั่วโมงรวม</span><span>${c.hrs} ชม.</span></div>`;
+}
+
+function shift(n){ const t = new Date(view.y, view.m + n, 1); view = { y:t.getFullYear(), m:t.getMonth() }; render(n); }
+$('prev').onclick = () => shift(-1);
+$('next').onclick = () => shift(1);
+$('goToday').onclick = () => {
+  const dir = (today.y*12+today.m) - (view.y*12+view.m);
+  view = { y:today.y, m:today.m }; render(dir===0 ? 0 : Math.sign(dir));
+};
+
+// swipe between months
+(() => {
+  let x0=null, y0=null;
+  const cal = $('cal');
+  cal.addEventListener('touchstart', e => { x0=e.touches[0].clientX; y0=e.touches[0].clientY; }, {passive:true});
+  cal.addEventListener('touchend', e => {
+    if (x0==null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)*1.5) shift(dx < 0 ? 1 : -1);
+    x0 = null;
+  }, {passive:true});
+})();
+
+$('grid').addEventListener('click', e => {
+  const c = e.target.closest('.cell[data-d]'); if (c) openDay(view.y, view.m, Number(c.dataset.d));
+});
+$('hero').addEventListener('click', e => {
+  const t = e.target.closest('.tile[data-d]'); if (t) openDay(+t.dataset.y, +t.dataset.m, +t.dataset.d);
+});
+
+// ---------- sheet ----------
+const sheet = $('sheet'), backdrop = $('backdrop');
+function openSheet(html){
+  $('sheetBody').innerHTML = html;
+  sheet.scrollTop = 0;
+  requestAnimationFrame(() => { sheet.classList.add('show'); backdrop.classList.add('show'); });
+}
+function closeSheet(){ sheet.classList.remove('show'); backdrop.classList.remove('show'); sheet.style.transform=''; }
+backdrop.onclick = closeSheet;
+sheet.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeSheet(); });
+// drag to dismiss
+(() => {
+  let y0=null, dy=0;
+  sheet.addEventListener('touchstart', e => { if (sheet.scrollTop > 0 || e.target.closest('input,select')) return; y0=e.touches[0].clientY; dy=0; }, {passive:true});
+  sheet.addEventListener('touchmove', e => {
+    if (y0==null) return; dy = e.touches[0].clientY - y0;
+    if (dy > 0) { sheet.classList.add('dragging'); sheet.style.transform = `translateY(${dy}px)`; }
+  }, {passive:true});
+  sheet.addEventListener('touchend', () => {
+    if (y0==null) return; sheet.classList.remove('dragging');
+    if (dy > 110) closeSheet(); else sheet.style.transform='';
+    y0=null;
+  });
+})();
+const X_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function head(t){ return `<div class="sheet-head"><h2>${t}</h2><button class="close" data-close aria-label="ปิด">${X_ICON}</button></div>`; }
+
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),1800); }
+
+// ---------- day detail ----------
+const SEG = [['off',0,'หยุด'],['early',8,'3 PM'],['late',12,'7 PM'],['night',24,'Over Night']];
+function openDay(y,m,d){
+  const wd = DAYS[new Date(y,m,d).getDay()];
+  const draw = () => {
+    const e = entry(y,m,d), k = kindOf(e);
+    const status = k ? `<div class="status"><div class="big" style="background:${KINDS[k].color}">${ICONS[k]}</div>
+        <div><h3>${esc(labelOf(k,e))}</h3><p>${esc([KINDS[k].sub, e.c && e.c.filter(c=>c!=='X').join(' + ')].filter(Boolean).join(' · ') || ' ')}</p></div></div>`
+      : `<div class="status"><div class="big" style="background:var(--fill);color:var(--text3)">${ICONS.other}</div><div><h3>ไม่มีข้อมูล</h3><p>เลือกด้านล่างเพื่อเพิ่มเอง</p></div></div>`;
+    const idx = SEG.findIndex(s => s[0]===k);
+    return head(`วัน${wd}ที่ ${d} ${MONTHS[m]}`) + status +
+      `<div class="section-lbl">แก้ไขวันนี้</div>
+       <div class="seg" id="seg"><div class="thumb" style="width:calc((100% - 6px)/4);transform:translateX(${Math.max(idx,0)*100}%);opacity:${idx<0?0:1}"></div>
+       ${SEG.map(s=>`<button data-k="${s[0]}" style="${s[0]===k?'font-weight:600':''}">${s[2]}</button>`).join('')}</div>
+       ${k ? '<button class="link-btn" id="clearDay">ลบข้อมูลวันนี้</button>' : ''}`;
+  };
+  openSheet(draw());
+  const bind = () => {
+    const seg = $('seg');
+    seg.onclick = ev => {
+      const b = ev.target.closest('button[data-k]'); if (!b) return;
+      const s = SEG.find(x => x[0]===b.dataset.k);
+      const key = ym(y,m); S.months[key] = S.months[key] || {};
+      const old = S.months[key][d];
+      S.months[key][d] = { c: s[0]==='off' ? ['X'] : (old && old.h===s[1] ? old.c : []), h: s[1] };
+      save();
+      // animate thumb then redraw
+      seg.querySelector('.thumb').style.opacity = 1;
+      seg.querySelector('.thumb').style.transform = `translateX(${SEG.indexOf(s)*100}%)`;
+      setTimeout(() => { $('sheetBody').innerHTML = draw(); bind(); }, 220);
+      render(0);
+    };
+    const c = $('clearDay');
+    if (c) c.onclick = () => {
+      const mo = S.months[ym(y,m)]; if (mo) delete mo[d];
+      if (mo && !Object.keys(mo).length) delete S.months[ym(y,m)];
+      save(); render(0); $('sheetBody').innerHTML = draw(); bind();
+    };
+  };
+  bind();
+}
+
+// ---------- upload & parse ----------
+$('uploadBtn').onclick = () => $('file').click();
+$('file').onchange = async ev => {
+  const f = ev.target.files[0]; ev.target.value = '';
+  if (!f) return;
+  let dataUrl;
+  try { dataUrl = await downscale(f, 2400); } catch(e){ toast('เปิดรูปไม่ได้'); return; }
+  openSheet(head('อ่านตารางเวร') + `<img class="preview-img" src="${dataUrl}" alt="">` +
+    (S.settings.apiKey
+      ? '<div class="loading"><div class="spinner"></div>กำลังอ่านตารางของ ' + esc(S.settings.name) + '…</div>'
+      : `<div class="field"><label>API Key<input id="kIn" type="password" placeholder="sk-ant-…" autocomplete="off"></label></div>
+         <p class="hint">ใส่ Claude API Key ครั้งแรกครั้งเดียว ระบบจะจำไว้ในเครื่องนี้ (สร้างได้ที่ console.anthropic.com)</p>
+         <button class="primary" id="kGo">อ่านตาราง</button>`));
+  if (!S.settings.apiKey) {
+    $('kGo').onclick = () => {
+      const k = $('kIn').value.trim(); if (!k) return;
+      S.settings.apiKey = k; save();
+      $('sheetBody').innerHTML = head('อ่านตารางเวร') + `<img class="preview-img" src="${dataUrl}" alt=""><div class="loading"><div class="spinner"></div>กำลังอ่านตารางของ ${esc(S.settings.name)}…</div>`;
+      runParse(dataUrl);
+    };
+    return;
+  }
+  runParse(dataUrl);
+};
+async function runParse(dataUrl){
+  try {
+    const r = await parseRoster(dataUrl);
+    showReview(dataUrl, r);
+  } catch (e) {
+    if (/^401/.test(e.message || '')) { S.settings.apiKey = ''; save(); }
+    $('sheetBody').innerHTML = head('อ่านตารางเวร') + `<img class="preview-img" src="${dataUrl}" alt=""><div class="err">อ่านไม่สำเร็จ: ${esc(e.message || e)}</div><button class="primary" data-close>ปิด</button>`;
+  }
+}
+
+function downscale(file, max){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width*s); c.height = Math.round(img.height*s);
+      const g = c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', .92));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('image')); };
+    img.src = url;
+  });
+}
+
+async function parseRoster(dataUrl){
+  const name = S.settings.name;
+  const prompt = `This image is a monthly hospital duty roster written in Thai.
+- The header shows the month and Buddhist-era year (e.g. "1-31 ธันวาคม 2569"). Columns numbered 1..28-31 are the dates.
+- Each person takes 3 rows: row 1 = shift code per date (e.g. A19, A01, A50, P13, or X = day off, V = vacation), row 2 = an extra shift code such as P13 (often blank), row 3 = the hours number per date (8, 12, 24, 10 ...) or X for day off.
+- Find the person whose name contains "${name}". Read ONLY that person's 3 rows. Be careful to keep column alignment exact; background colours do not matter.
+For every date column return the codes from rows 1-2 and the number in row 3.
+Rules: hours = the number in row 3; if row 3 is X (day off) use 0; if the cell is V (vacation) use 0 with code "V"; if the whole column is blank for this person use null.
+Reply with ONLY this JSON, no other text:
+{"month": <1-12>, "year_be": <number>, "days": [{"d": 1, "codes": ["A19"], "hours": 12}, ...]}`;
+  const [meta, b64] = dataUrl.split(',');
+  const media = meta.match(/data:(.*?);/)[1];
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST',
+    headers:{
+      'content-type':'application/json',
+      'x-api-key': S.settings.apiKey,
+      'anthropic-version':'2023-06-01',
+      'anthropic-dangerous-direct-browser-access':'true'
+    },
+    body: JSON.stringify({
+      model: S.settings.model, max_tokens: 4000,
+      messages:[{ role:'user', content:[
+        { type:'image', source:{ type:'base64', media_type:media, data:b64 } },
+        { type:'text', text: prompt }
+      ]}]
+    })
+  });
+  if (!res.ok) {
+    let msg = res.status + '';
+    try { const j = await res.json(); msg += ' ' + (j.error && j.error.message || ''); } catch(e){}
+    throw new Error(msg);
+  }
+  const j = await res.json();
+  const text = (j.content || []).filter(b => b.type==='text').map(b => b.text).join('');
+  const m = text.match(/\{[\s\S]*\}/);
+  if (!m) throw new Error('ไม่พบข้อมูลในคำตอบ');
+  const out = JSON.parse(m[0]);
+  if (!out.month || !Array.isArray(out.days)) throw new Error('รูปแบบข้อมูลไม่ถูกต้อง');
+  return out;
+}
+
+function showReview(dataUrl, r){
+  let y = Number(r.year_be) || (today.y + 543);
+  if (y > 2400) y -= 543;
+  let m = Math.min(12, Math.max(1, Number(r.month))) - 1;
+  const data = {};
+  for (const it of r.days) {
+    const d = Number(it.d); if (!d || it.hours == null) continue;
+    const codes = (it.codes || []).map(String).filter(Boolean);
+    data[d] = { c: codes.length ? codes : (Number(it.hours)===0 ? ['X'] : []), h: Number(it.hours) || 0 };
+  }
+  const yearOpts = [-1,0,1,2].map(o => today.y + o);
+  if (!yearOpts.includes(y)) yearOpts.push(y);
+  const draw = () => {
+    const total = Object.values(data).reduce((a,e) => a + (kindOf(e)==='off'||kindOf(e)==='leave' ? 0 : e.h), 0);
+    const exists = !!S.months[ym(y,m)];
+    return head('ตรวจสอบก่อนบันทึก') + `
+      <div class="field">
+        <label>เดือน<select id="rM">${MONTHS.map((n,i)=>`<option value="${i}" ${i===m?'selected':''}>${n}</option>`).join('')}</select></label>
+        <label>ปี<select id="rY">${yearOpts.map(v=>`<option value="${v}" ${v===y?'selected':''}>${v+543}</option>`).join('')}</select></label>
+      </div>
+      <div class="section-lbl">${esc(S.settings.name)} · รวม ${total} ชม.</div>
+      <div class="cal mini"><div class="wk"><span>อา</span><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span></div>
+        <div class="grid">${gridHTML(y, m, data, false)}</div></div>
+      <p class="hint">เทียบกับรูปให้ชัวร์ก่อน ถ้ามีวันไหนผิด บันทึกแล้วแตะวันนั้นในปฏิทินเพื่อแก้ได้${exists ? ' · <b>จะเขียนทับตารางเดือนนี้ที่มีอยู่</b>' : ''}</p>
+      <button class="primary" id="rSave">บันทึก</button>
+      <button class="secondary" data-close>ยกเลิก</button>`;
+  };
+  const bind = () => {
+    $('rM').onchange = e => { m = +e.target.value; $('sheetBody').innerHTML = draw(); bind(); };
+    $('rY').onchange = e => { y = +e.target.value; $('sheetBody').innerHTML = draw(); bind(); };
+    $('rSave').onclick = () => {
+      S.months[ym(y,m)] = data; save();
+      const dir = Math.sign((y*12+m) - (view.y*12+view.m));
+      view = { y, m }; render(dir || 1); closeSheet(); toast(`บันทึก ${MONTHS[m]} แล้ว`);
+    };
+  };
+  $('sheetBody').innerHTML = draw(); bind();
+}
+
+render(0);
+})();
+</script>
+</body>
+</html>
